@@ -1,0 +1,43 @@
+# Dependencias y cachés
+node_modules/
+.pnpm-store/
+.cache/
+.turbo/
+.npm-cache/
+
+# Compilación de Next.js y TypeScript
+.next/
+dist/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables privadas: conservar las plantillas de configuración
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# MySQL, credenciales y artefactos de la instalación local
+.local/
+tmp/
+
+# Resultados de pruebas y registros
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.log
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Evitar lockfiles de gestores alternativos
+package-lock.json
+npm-shrinkwrap.json
+yarn.lock

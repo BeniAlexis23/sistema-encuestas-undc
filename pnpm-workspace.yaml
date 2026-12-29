@@ -1,0 +1,11 @@
+packages:
+  - frontend
+  - backend
+
+overrides:
+  unzipper: ^0.12.5
+  'exceljs>uuid': ^11.1.1
+
+allowBuilds:
+  esbuild: true
+  sharp: true

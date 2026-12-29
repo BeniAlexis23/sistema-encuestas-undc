@@ -1,0 +1,29 @@
+{
+  "name": "encuestas-undc",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c green,blue \"pnpm --filter @undc/backend run dev\" \"pnpm --filter @undc/frontend run dev\"",
+    "build": "pnpm --filter @undc/backend run build && pnpm --filter @undc/frontend run build",
+    "typecheck": "pnpm --filter @undc/backend run typecheck && pnpm --filter @undc/frontend run typecheck",
+    "format": "prettier --write \"frontend/src/**/*.{ts,tsx,css}\" \"backend/{src,test}/**/*.ts\" \"*.json\" \"frontend/*.{json,ts,mjs}\" \"backend/*.json\" \"docs/*.md\" README.md",
+    "test:e2e": "playwright test",
+    "test": "pnpm --filter @undc/backend run test",
+    "db:migrate": "pnpm --filter @undc/backend run db:migrate",
+    "db:seed": "pnpm --filter @undc/backend run db:seed",
+    "local:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-local.ps1",
+    "local:db": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-db.ps1",
+    "start": "concurrently -n API,WEB \"pnpm --filter @undc/backend run start\" \"pnpm --filter @undc/frontend run start\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^9.2.1",
+    "dotenv": "^17.2.3",
+    "mysql2": "^3.15.3",
+    "prettier": "^3.10.3"
+  },
+  "engines": {
+    "node": ">=24 <27"
+  }
+}
