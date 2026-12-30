@@ -17,7 +17,7 @@ El despliegue usa Docker Compose en un solo servidor. Traefik recibe HTTPS y dir
 | MYSQL_ROOT_PASSWORD | Clave exclusiva del administrador de MySQL. |
 | DB_PASSWORD | Clave del usuario encuestas_app. Debe ser distinta de la anterior. |
 | SEED_ADMIN_EMAIL | Correo institucional del primer administrador del sistema. |
-| SEED_ADMIN_PASSWORD | Contraseña inicial independiente, mínimo 16 caracteres y máximo 72 bytes. |
+| SEED_ADMIN_PASSWORD | Contraseña inicial independiente, mínimo 6 caracteres y máximo 72 bytes. Para producción se recomienda usar al menos 16 caracteres aleatorios. |
 
 Para las tres contraseñas, ejecuta `openssl rand -hex 24` tres veces y guarda cada resultado por separado. El primer arranque crea las tablas, la oficina de Recursos Humanos y el administrador. No crea usuarios de prueba ni importa la base de Windows. La plantilla se selecciona al crear una encuesta. Cambiar las variables iniciales no restablece contraseñas. Si necesitas rotar claves de MySQL, coordina el cambio dentro de MySQL con las variables de Dokploy y la configuración de respaldos.
 
