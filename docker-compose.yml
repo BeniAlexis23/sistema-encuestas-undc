@@ -1,0 +1,82 @@
+services:
+  undc-db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--require-secure-transport=ON", "--default-time-zone=+00:00"]
+    environment:
+      MYSQL_DATABASE: encuestas_undc
+      MYSQL_USER: encuestas_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - mysql_ca:/shared
+    networks: [database]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1
+          -u "$$MYSQL_USER" --ssl-mode=REQUIRED "$$MYSQL_DATABASE" -e 'SELECT 1'
+          && (cmp -s /var/lib/mysql/ca.pem /shared/ca.pem ||
+          (cp /var/lib/mysql/ca.pem /shared/ca.tmp && chmod 644 /shared/ca.tmp && mv /shared/ca.tmp /shared/ca.pem))
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    stop_grace_period: 1m
+
+  undc-api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    init: true
+    depends_on:
+      undc-db:
+        condition: service_healthy
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Define APP_ORIGIN}
+      DB_HOST: undc-db
+      DB_PORT: "3306"
+      DB_NAME: encuestas_undc
+      DB_USER: encuestas_app
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD}
+      DB_CA_FILE: /shared/ca.pem
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - mysql_ca:/shared:ro
+    networks: [default, database]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  undc-web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    init: true
+    depends_on:
+      undc-api:
+        condition: service_healthy
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 15s
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  mysql_data:
+  mysql_ca:

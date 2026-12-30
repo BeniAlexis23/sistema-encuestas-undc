@@ -59,6 +59,8 @@ async function getSurvey(id: string, user: User, connection?: PoolConnection) {
   return serialize(survey);
 }
 export const app = express();
+// Next conserva X-Forwarded-For de Traefik. Solo Next conecta directamente con Express.
+if (config.production) app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '2mb' }));
@@ -66,13 +68,12 @@ app.use(cookieParser());
 app.use((req, _res, next) => {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     const origin = req.get('origin');
-    const allowed = new Set([
-      ...config.origin.split(',').map((v) => new URL(v.trim()).origin),
-      `http://${req.get('host')}`,
-      `https://${req.get('host')}`,
-    ]);
-    // Browser writes must originate from this app. Non-browser scripts may omit Origin.
-    if (origin && !allowed.has(origin))
+    const allowed = new Set(config.origin.split(',').map((v) => new URL(v.trim()).origin));
+    if (!config.production) {
+      allowed.add(`http://${req.get('host')}`);
+      allowed.add(`https://${req.get('host')}`);
+    }
+    if (origin ? !allowed.has(origin) : config.production)
       throw new HttpError(403, 'Origen de solicitud no permitido.');
   }
   next();

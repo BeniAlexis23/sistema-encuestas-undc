@@ -1,5 +1,9 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
 const nextConfig: NextConfig = {
+  ...(process.env.DOCKER_BUILD === 'true'
+    ? { output: 'standalone', outputFileTracingRoot: path.resolve(process.cwd(), '..') }
+    : {}),
   poweredByHeader: false,
   async headers() {
     return [

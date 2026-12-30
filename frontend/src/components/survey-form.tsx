@@ -153,6 +153,63 @@ function QuestionInput({
     </div>
   );
 }
+function SurveyHeader({ survey }: { survey: Survey }) {
+  return (
+    <header className="@container mb-5">
+      <div className="flex flex-col gap-4 @min-[620px]:flex-row @min-[620px]:items-center @min-[620px]:justify-between">
+        <Brand institutional />
+        <dl className="grid grid-cols-[minmax(0,1fr)_27%] grid-rows-[auto_auto] items-center rounded-xl border border-primary/15! bg-[#c5e0b3] py-2 text-xs leading-5 text-[#1c452b] shadow-xs [overflow-wrap:anywhere] @min-[620px]:w-[322px] @min-[620px]:shrink-0">
+          <div className="flex flex-wrap gap-x-1.5 px-3 @min-[380px]:px-4">
+            <dt>Código:</dt>
+            <dd className="font-bold">{survey.code || 'Pendiente'}</dd>
+          </div>
+          <div className="col-start-1 row-start-2 flex flex-wrap gap-x-1.5 px-3 @min-[380px]:px-4">
+            <dt>Fecha de aprobación:</dt>
+            <dd className="font-semibold">
+              {survey.approval_date ? dateLabel(survey.approval_date) : '—'}
+            </dd>
+          </div>
+          <div className="col-start-2 row-span-2 row-start-1 border-l border-primary/25! px-1 text-center">
+            <dt>Versión</dt>
+            <dd className="text-sm font-bold">{survey.version || '—'}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+  );
+}
+
+function SurveyIntroduction({ survey }: { survey: Survey }) {
+  const description = survey.definition.description.trim();
+  const audience = 'PARA EL PERSONAL ADMINISTRATIVO DE LA UNIVERSIDAD NACIONAL DE CAÑETE';
+  const greeting = 'ESTIMADO (A) COLABORADOR(A) DE LA UNDC:';
+  const hasAudience = description.split('\n', 1)[0].trim() === audience;
+  const intro = hasAudience ? description.slice(audience.length).trim() : description;
+  const hasGreeting = intro.startsWith(greeting);
+  const message = hasGreeting ? intro.slice(greeting.length).trimStart() : intro;
+  return (
+    <div className="mb-5 [overflow-wrap:anywhere]">
+      <h1 className="text-2xl leading-tight font-bold tracking-tight text-balance sm:text-[30px]">
+        {survey.title}
+      </h1>
+      {hasAudience && (
+        <p className="mt-2 text-sm leading-6 font-medium text-primary sm:text-base">
+          Para el personal administrativo de la Universidad Nacional de Cañete
+        </p>
+      )}
+      {intro && (
+        <p className="mt-5 border-t pt-5 text-sm leading-6 whitespace-pre-line text-[#495850]">
+          {hasGreeting && (
+            <strong className="mb-1 block text-foreground">
+              Estimado (a) colaborador(a) de la UNDC:
+            </strong>
+          )}
+          {hasGreeting ? message.charAt(0).toUpperCase() + message.slice(1) : message}
+        </p>
+      )}
+    </div>
+  );
+}
 export function SurveyForm({
   survey,
   preview = false,
@@ -249,19 +306,7 @@ export function SurveyForm({
           Vista previa · Los envíos no se guardan.
         </div>
       )}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-5">
-        <Brand />
-        <div className="rounded-lg border bg-white px-3 py-2 text-[11px] leading-5 text-muted-foreground">
-          <p>
-            Código: <strong className="text-foreground">{survey.code || 'Pendiente'}</strong>
-          </p>
-          <p>
-            Versión: <strong className="text-foreground">{survey.version || '—'}</strong>{' '}
-            <span className="px-1">·</span> Aprobación:{' '}
-            {survey.approval_date ? dateLabel(survey.approval_date) : '—'}
-          </p>
-        </div>
-      </div>
+      <SurveyHeader survey={survey} />
       {done ? (
         <Card className="border-t-4 border-t-primary px-6 py-16 text-center">
           <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-secondary">
@@ -288,20 +333,10 @@ export function SurveyForm({
         </Card>
       ) : (
         <>
-          <Card className="overflow-hidden border-t-4 border-t-primary">
-            <div className="p-6 sm:p-8">
-              <p className="mb-3 text-[10px] font-bold tracking-[.18em] text-primary">
-                ESCUCHA INSTITUCIONAL
-              </p>
-              <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-                {survey.title}
-              </h1>
-              {def.description && (
-                <p className="mt-4 text-sm leading-7 whitespace-pre-line text-muted-foreground">
-                  {def.description}
-                </p>
-              )}
-              <div className="mt-6 flex items-start gap-2 rounded-lg bg-secondary/60 p-3 text-xs leading-5 text-primary">
+          <Card className="overflow-hidden border-t-4 border-t-primary!">
+            <div className="p-5 sm:p-8">
+              <SurveyIntroduction survey={survey} />
+              <div className="flex items-start gap-2 rounded-lg bg-secondary/60 p-3 text-xs leading-5 text-primary">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {def.anonymous

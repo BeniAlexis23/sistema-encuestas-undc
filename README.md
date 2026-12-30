@@ -1,6 +1,8 @@
 # Sistema de encuestas UNDC
 
-Versión local de prueba para la Universidad Nacional de Cañete. Frontend Next.js/React y API Express/Node.js con TypeScript, Tailwind CSS, componentes shadcn/ui y MySQL real.
+Sistema de encuestas de la Universidad Nacional de Cañete. Frontend Next.js/React y API Express/Node.js con TypeScript, Tailwind CSS, componentes shadcn/ui y MySQL.
+
+**Producción con Docker y Dokploy** — Sigue la [guía de despliegue](docs/DOKPLOY.md) para configurar el dominio, HTTPS, las credenciales iniciales y las copias de seguridad. Las instrucciones de Windows que siguen son para desarrollo local.
 
 ## Iniciar en este equipo (Windows)
 
